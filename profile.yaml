@@ -1,0 +1,28 @@
+# Jordy's profile for skill matching (public version; no invented facts). If profile.local.yaml exists it is used instead.
+# Edit freely: the agent reads this file on every run.
+target:
+  roles: [AI QA Engineer, AI Quality Engineer, LLM Evaluation Engineer, QA Automation Engineer (AI), SDET]
+  remote_only: true
+  min_salary_usd_month: 1000        # Rp18 juta at ~Rp18,150/USD (Databoks, 11 Nov 2026); tracker Settings!B6
+  home_timezone: "UTC+7"            # WIB
+
+experience:
+  years_total: 5                    # Mar 2021 - now (QA / QA automation in banking, payments, fintech, trading)
+  domains: [banking, payments, fintech, stock trading, AI-driven OCR]
+  roles:   # public version: no employer names or internal details (full version in profile.local.yaml, git-ignored)
+    - QA Automation Engineer, securities firm (2026-now): AI-assisted exploratory testing, CI automation of 150 test cases
+    - AI Test Engineer / QA Automation, automotive services group (2023-2026): AI-driven OCR verification, web/mobile E2E, load testing
+    - QA Engineer, payments company (2022-2023); QA Specialist, national bank (2021-2022)
+
+skills:
+  strong: [Python, pytest, Playwright, Selenium, Robot Framework, API testing (Postman, httpx), JMeter, K6, CI/CD (Jenkins, GitHub Actions), Docker, regression and E2E testing, fintech/banking QA]
+  ai_quality: [LLM evaluation (golden sets, rubrics, metrics), LLM-as-judge, RAG testing, agent testing (pass^k, tool-call assertions), AI red teaming (OWASP LLM Top 10), eval-as-CI quality gates, promptfoo, Ollama]
+  learning: [Ragas/DeepEval, Langfuse, judge calibration (Cohen's kappa)]
+  languages: [Indonesian (native), English (professional, written)]
+
+portfolio:
+  - FinAssist ID — RAG assistant + trading agent used as the target system
+  - agent-test-suite — 15 agent scenarios x3, pass^3, readiness checklist
+  - ai-redteam — 111 attacks, 11 findings, fixes retested 6/12 -> 12/12
+  - eval-platform — eval quality gate blocking regressions, SQLite history, dashboard
+  - ai-app-tests / llm-eval-harness — LLM-as-judge assertions, eval harness with bootstrap CIs

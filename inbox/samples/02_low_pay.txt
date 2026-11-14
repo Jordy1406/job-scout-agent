@@ -1,0 +1,7 @@
+Link: https://example.test/jobs/qa-tester-junior
+Sumber: Lainnya
+[CONTOH FIKTIF untuk uji pipeline — bukan lowongan nyata]
+
+Bharat Apps (fictional) is hiring a Junior QA Tester, remote (India Standard Time, UTC+5:30), full-time.
+Manual testing of mobile apps, writing test cases in spreadsheets, basic Postman. 0-2 years of experience.
+Salary: 3-5 LPA.

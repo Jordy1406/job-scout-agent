@@ -1,0 +1,14 @@
+Link: https://example.test/jobs/ai-qa-engineer-apac
+Sumber: Lainnya
+[CONTOH FIKTIF untuk uji pipeline — bukan lowongan nyata]
+
+Nusantara Labs (fictional) — AI QA Engineer (LLM Evaluation)
+Fully remote, APAC time zones (UTC+8 preferred). Contractor agreement.
+
+What you'll do: design golden datasets and rubrics for our RAG assistant, build LLM-as-judge pipelines and
+regression evals in CI, test tool-using agents, and run red-team exercises against prompt injection.
+
+Requirements: 3+ years QA automation (Python, pytest, Playwright), experience evaluating LLM or RAG systems,
+CI/CD, clear written English. Nice to have: promptfoo, Ragas, fintech background.
+
+Compensation: USD 2,000 - 2,800 per month.

@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+out/
+inbox/*
+!inbox/README.md
+!inbox/samples/
+profile.local.yaml

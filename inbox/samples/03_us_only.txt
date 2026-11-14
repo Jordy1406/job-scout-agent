@@ -1,0 +1,8 @@
+Link: https://example.test/jobs/senior-ml-eval-us
+Sumber: Lainnya
+[CONTOH FIKTIF untuk uji pipeline — bukan lowongan nyata]
+
+Prairie AI (fictional) — Senior Machine Learning Evaluation Scientist. Remote within the United States only;
+candidates must be authorized to work in the US. Eastern Time (EST) core hours. Full-time employee.
+Requirements: PhD in ML or statistics, 7+ years building evaluation methodology for large language models,
+publications. Base salary $180,000 - $220,000 per year.

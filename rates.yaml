@@ -1,0 +1,22 @@
+# Currency units per 1 USD, used to normalise salaries to USD/month. Update when rates move.
+# IDR: Databoks spot 11 Nov 2026 (~18,157.7). INR: ~88 per USD (the assumption already used in the tracker notes).
+# Others: approximate, to be refreshed before relying on a specific comparison.
+as_of: "2026-11-14"
+per_usd:
+  USD: 1
+  IDR: 18150
+  INR: 88
+  EUR: 0.92
+  GBP: 0.79
+  SGD: 1.34
+  AUD: 1.53
+  CAD: 1.38
+  PHP: 58
+  MYR: 4.7
+# Period -> factor to a month (hours at 160/month full time, 21 working days).
+per_month:
+  hour: 160
+  day: 21
+  week: 4.33
+  month: 1
+  year: 0.083333
