@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS opportunities (
     role TEXT NOT NULL,
     source TEXT,
     apply_url TEXT,
+    location TEXT,
+    salary_usd_month REAL,
+    published_at TEXT,
+    relevance TEXT,
+    description TEXT,
     match_score INTEGER,
     score_reasons TEXT,
     cv_version TEXT,
@@ -55,10 +60,19 @@ CREATE TABLE IF NOT EXISTS health_log (
 """
 
 
+PHASE2_COLUMNS = {"location": "TEXT", "salary_usd_month": "REAL", "published_at": "TEXT", "relevance": "TEXT",
+                  "description": "TEXT"}
+
+
 def connect(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)
     con.executescript(SCHEMA)
+    have = {r[1] for r in con.execute("PRAGMA table_info(opportunities)")}
+    for col, typ in PHASE2_COLUMNS.items():          # a phase-1 database gets the new columns in place
+        if col not in have:
+            con.execute(f"ALTER TABLE opportunities ADD COLUMN {col} {typ}")
+    con.commit()
     return con
 
 
@@ -68,12 +82,14 @@ def opportunity_hash(url: str, company: str, role: str) -> str:
 
 
 def add_opportunity(con: sqlite3.Connection, *, url: str, company: str, role: str, pipeline_type: str,
-                    source: str = "") -> bool:
+                    source: str = "", status: str = "NEW", location: str = "", salary_usd_month: float | None = None,
+                    published_at: str = "", relevance: list[str] | None = None, description: str = "") -> bool:
     """Insert a new opportunity; False if it is already there (duplicate)."""
     cur = con.execute(
-        "INSERT OR IGNORE INTO opportunities (hash_id, pipeline_type, company_name, role, source, apply_url) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
-        (opportunity_hash(url, company, role), pipeline_type, company, role, source, url))
+        "INSERT OR IGNORE INTO opportunities (hash_id, pipeline_type, company_name, role, source, apply_url, status, "
+        "location, salary_usd_month, published_at, relevance, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (opportunity_hash(url, company, role), pipeline_type, company, role, source, url, status, location,
+         salary_usd_month, published_at, json.dumps(relevance or [], ensure_ascii=False), description))
     con.commit()
     return cur.rowcount == 1
 

@@ -96,7 +96,14 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--cv-dir", type=Path, default=None, help="folder with CVs/resumes/cover letters (default D:\\CV_ALL)")
     c = sub.add_parser("check-claims", help="fact-check one text or PDF file against the master CV")
     c.add_argument("file", type=Path)
+    sc = sub.add_parser("scan", help="collect postings from public job APIs/feeds into the local store")
+    sc.add_argument("--only", action="append", default=None, help="source name from sources.yaml (repeatable)")
+    sc.add_argument("--to-inbox", type=int, default=0, help="write the N newest relevant postings to inbox/")
     args = ap.parse_args(argv)
+
+    if args.cmd == "scan":
+        from jobscout import scan
+        return scan.run(args.only, args.to_inbox)
 
     if args.cmd == "sync-portfolio":
         from jobscout import portfolio_sync

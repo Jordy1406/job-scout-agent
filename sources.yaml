@@ -1,0 +1,14 @@
+# Job sources for `python -m jobscout scan` (Job Hunter Lite, phase 2). Public APIs and feeds only.
+# Set enabled: false to skip a source. One request per source per scan (Himalayas: up to `pages`).
+remoteok:        {enabled: true}                       # credit "Remote OK" + keep the original link (API terms)
+remotive:        {enabled: true, category: qa}          # credit "Remotive" + keep the original link (API terms)
+jobicy:          {enabled: true, tags: [qa, testing], count: 50}
+weworkremotely:  {enabled: true}                        # public RSS, all categories, filtered locally
+himalayas:       {enabled: true, pages: 3}              # 20 per page, newest first
+
+# Company job boards (the public APIs behind careers pages). Add the board names of companies you want to follow:
+# the name is the last part of the careers URL, e.g. boards.greenhouse.io/<name>, jobs.lever.co/<name>,
+# jobs.ashbyhq.com/<name>. Empty = skipped.
+greenhouse:      {enabled: true, boards: []}
+lever:           {enabled: true, boards: []}
+ashby:           {enabled: true, boards: []}

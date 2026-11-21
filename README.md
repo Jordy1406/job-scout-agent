@@ -125,12 +125,42 @@ guardrail over the real documents when they are present.
 Phases 2–5 (sources with public APIs only, CV selection per job, Telegram review, Gmail **drafts**, nightly report)
 follow the reviewed plan; there is no auto-apply, no stealth scraping and no mass email in any phase.
 
-## 8. Next steps
+## 8. Job Hunter Lite, phase 2: collecting postings from public sources
+
+`python -m jobscout scan` reads the sources in [`sources.yaml`](sources.yaml), pre-filters each posting with explainable
+rules ([`jobscout/relevance.py`](jobscout/relevance.py): role, location, pay; no model call), de-duplicates and stores
+everything in the local SQLite store, and writes `out/scan_<date>.md` with the new relevant postings.
+`--to-inbox N` hands the newest N to the existing local-model scoring (`python -m jobscout run inbox/`).
+
+| Source | Access | Terms we follow |
+|---|---|---|
+| Remote OK, Remotive, Jobicy | public JSON API | credit the source, keep the original job link |
+| We Work Remotely | public RSS (robots.txt allows) | link to the original |
+| Himalayas | public JSON API, cursor paging | link to the original |
+| Greenhouse, Lever, Ashby | public job-board APIs of companies listed in `sources.yaml` | only boards I list |
+
+Not used, on purpose: LinkedIn, Indeed, Glassdoor and other sites behind logins or bot protection. No proxies, no
+headless browsers, no automatic applications.
+
+**First real scan (21 Nov 2026):** 374 postings from 5 sources, **4 relevant** (remote QA/test roles open to
+Indonesia). What the first run taught the filter:
+
+- "Linguistic Tester" passed as a QA role and "Cyprus" counted as an unclear region. Both are fixed and tested: a
+  single named country now limits the role.
+- **Remotive's API returns the same 16 delayed sample jobs whatever the category or search**, so it adds almost
+  nothing. It stays enabled (one request) and is documented here rather than worked around.
+- Most volume is irrelevant by design (general remote boards); the yield will come from the company boards once I
+  list them.
+
+Tests: 10 offline tests with fictional samples (parsers, false-friend titles, single-country limits, Jakarta on-site,
+pay below target, dedup across scans, a failing source logged while the others continue).
+
+## 9. Next steps
 
 1. P7-03: I score 30 real postings by hand (`labels/manual_TEMPLATE.csv`), then run `jobscout.evaluate`. Fix the
    prompt or the rules where it misses most, and measure again.
 2. Use it weekly for lead scouting (replaces manual step E-01).
-3. Job Hunter Lite phase 2: ingest from public job APIs/RSS and company ATS boards into the SQLite store.
+3. Job Hunter Lite phase 3: pick the CV version per posting, fact-check it, and prepare the documents for review.
 
 Dependencies: pydantic, httpx, openpyxl (reads the tracker), pyyaml (profile and rates), pypdf (reads finished PDFs
 for the guardrail), pytest.
