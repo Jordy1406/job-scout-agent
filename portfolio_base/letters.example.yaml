@@ -1,0 +1,45 @@
+# FICTIONAL example with the same shape as the real (git-ignored) letters.local.yaml. Used by the tests.
+AI_QA_Remote:
+  title: "QA Engineer | AI Quality"
+  location: "Remote (GMT+7)"
+  opening: "I am applying for the {role} role at {company}."
+  body: |
+    I am a QA Engineer with 4+ years in banking.
+    - Cut regression time by **30%** with 120 Playwright tests.
+    - Agent demo: pass^3 8/10.
+  closing: "Best regards,"
+SDET_Remote:
+  title: "SDET"
+  location: "Remote (GMT+7)"
+  opening: "I am applying for the {role} role at {company}."
+  body: |
+    I build Playwright and pytest suites; regression time fell 30%.
+  closing: "Best regards,"
+LLM_Eval_Remote:
+  title: "LLM Evaluation Engineer"
+  location: "Remote (GMT+7)"
+  opening: "I am applying for the {role} role at {company}."
+  body: |
+    Agent demo: 10 scenarios, 3 runs each, pass^3 8/10.
+  closing: "Best regards,"
+OnSite_Jakarta:
+  title: "QA Engineer"
+  location: "Jakarta (On-site)"
+  opening: "I am applying for the {role} role at {company}."
+  body: |
+    I build Playwright suites in Python.
+  closing: "Best regards,"
+OnSite_Jakarta_ID:
+  title: "QA Engineer"
+  location: "Jakarta (on-site)"
+  opening: "Saya melamar posisi {role} di {company}."
+  body: |
+    Saya membangun suite Playwright dengan Python.
+  closing: "Hormat saya,"
+Freelance_AI_QA:
+  title: "Freelance QA"
+  location: "Remote (GMT+7)"
+  opening: "I saw your {role} project at {company}."
+  body: |
+    I test AI features; a demo agent scored pass^3 8/10.
+  closing: "Best regards,"

@@ -9,3 +9,4 @@ inbox/*
 !inbox/samples/
 profile.local.yaml
 portfolio_base/master_cv.local.json
+portfolio_base/*.local.*

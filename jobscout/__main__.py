@@ -99,8 +99,15 @@ def main(argv: list[str] | None = None) -> int:
     sc = sub.add_parser("scan", help="collect postings from public job APIs/feeds into the local store")
     sc.add_argument("--only", action="append", default=None, help="source name from sources.yaml (repeatable)")
     sc.add_argument("--to-inbox", type=int, default=0, help="write the N newest relevant postings to inbox/")
+    pr = sub.add_parser("prepare", help="build an application pack (CV + fact-checked letter + card) per posting")
+    pr.add_argument("--id", type=int, action="append", default=None, help="opportunity id (repeatable)")
+    pr.add_argument("--limit", type=int, default=10, help="newest NEW postings to prepare (default 10)")
+    pr.add_argument("--cv-dir", type=Path, default=Path(r"D:\CV_ALL"))
     args = ap.parse_args(argv)
 
+    if args.cmd == "prepare":
+        from jobscout import prepare
+        return prepare.run(args.id, args.limit, args.cv_dir)
     if args.cmd == "scan":
         from jobscout import scan
         return scan.run(args.only, args.to_inbox)

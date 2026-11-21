@@ -155,12 +155,33 @@ Indonesia). What the first run taught the filter:
 Tests: 10 offline tests with fictional samples (parsers, false-friend titles, single-country limits, Jakarta on-site,
 pay below target, dedup across scans, a failing source logged while the others continue).
 
-## 9. Next steps
+## 9. Job Hunter Lite, phase 3: an application pack per posting, for review
+
+`python -m jobscout prepare` (or `--id N`) turns each relevant posting in the store into a folder in
+`out/applications/` with three files, and nothing else happens:
+
+| File | What it is |
+|---|---|
+| the CV PDF | one of the finished versions (AI QA, SDET, LLM Eval, on-site Jakarta in English or Indonesian, freelance), chosen by explainable rules: on-site/Jakarta, Indonesian wording, model-evaluation wording, AI-product wording, otherwise automation |
+| `Cover_Letter_<company>.pdf` | the letter template for that version; the posting fills only the role and company. The template is **fact-checked first**: a letter with a number or tool that is not in the master CV is not rendered |
+| `card.md` | the original link and source, why the posting passed the filter, why this CV, the tools the posting names that I have and the **gaps** (never added to the CV), the guardrail result, and my steps |
+
+Status moves to `PREPARED`. There is no step that sends or submits anything: the card ends with "apply on the
+original site", and only I can set `APPLIED_BY_JORDY`.
+
+**First run (21 Nov 2026):** 4/4 packs prepared, all with the SDET CV (automation-heavy postings), letters pass the
+guardrail. The gaps it surfaced are useful on their own: Kubernetes and Gatling/TestNG for the Upgrade roles;
+AWS/Azure, Kubernetes, Terraform and CircleCI for Canonical.
+
+Tests: 6 offline tests (CV choice for six kinds of posting, gap detection, letter filling, a full pack with a fake
+renderer, a letter with an invented "45%" and "Ragas" refused and left unrendered, every real template passing).
+
+## 10. Next steps
 
 1. P7-03: I score 30 real postings by hand (`labels/manual_TEMPLATE.csv`), then run `jobscout.evaluate`. Fix the
    prompt or the rules where it misses most, and measure again.
 2. Use it weekly for lead scouting (replaces manual step E-01).
-3. Job Hunter Lite phase 3: pick the CV version per posting, fact-check it, and prepare the documents for review.
+3. Job Hunter Lite phase 4: a Telegram card per pack with buttons (prepare / skip) and Gmail drafts; I send.
 
 Dependencies: pydantic, httpx, openpyxl (reads the tracker), pyyaml (profile and rates), pypdf (reads finished PDFs
 for the guardrail), pytest.
