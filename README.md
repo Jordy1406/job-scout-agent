@@ -176,12 +176,32 @@ AWS/Azure, Kubernetes, Terraform and CircleCI for Canonical.
 Tests: 6 offline tests (CV choice for six kinds of posting, gap detection, letter filling, a full pack with a fake
 renderer, a letter with an invented "45%" and "Ragas" refused and left unrendered, every real template passing).
 
-## 10. Next steps
+## 10. Job Hunter Lite, phase 4: review on my phone
+
+Telegram Bot API over httpx (no new dependency); settings in `.env` (git-ignored).
+
+| Command | What it does |
+|---|---|
+| `python -m jobscout telegram-setup` | prints the chat id that messaged the bot, for `TELEGRAM_CHAT_ID` |
+| `python -m jobscout notify` | one card per prepared pack (role, company, CV version, gaps, original link) plus the CV and letter PDFs, with buttons; each card is sent once |
+| `python -m jobscout bot` | listens for buttons and `/status`; acts only on my chat id |
+
+The buttons only change the status in the local store: **ready** (`PENDING_REVIEW`), **skip** (`IGNORED`) and
+**applied** (`APPLIED_BY_JORDY`, which records that I applied myself on the original site). With `GMAIL_USER` and a
+Google **app password** in `.env`, a fourth button saves a **Gmail draft** with both PDFs attached and an empty
+recipient, appended over IMAP to Drafts. There is no code path that sends a message, an email or a form.
+
+Tests: 6 offline tests with a fake Bot API and a fake IMAP server: a card and both PDFs are sent once; buttons from
+another chat are ignored; a button press makes exactly one call (the button answer); `/status` counts; an API error
+message never contains the token; a draft lands in Drafts with no recipient and both attachments.
+Live check pending: it needs my own bot token.
+
+## 11. Next steps
 
 1. P7-03: I score 30 real postings by hand (`labels/manual_TEMPLATE.csv`), then run `jobscout.evaluate`. Fix the
    prompt or the rules where it misses most, and measure again.
 2. Use it weekly for lead scouting (replaces manual step E-01).
-3. Job Hunter Lite phase 4: a Telegram card per pack with buttons (prepare / skip) and Gmail drafts; I send.
+3. Job Hunter Lite phase 5: read replies (read-only), follow-up drafts, nightly report, Windows Task Scheduler.
 
 Dependencies: pydantic, httpx, openpyxl (reads the tracker), pyyaml (profile and rates), pypdf (reads finished PDFs
 for the guardrail), pytest.

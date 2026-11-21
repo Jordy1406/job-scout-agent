@@ -85,6 +85,40 @@ def build_row(text: str, link: str, source: str, ex, tracker: Tracker, rates: di
                  "extracted": ex.model_dump()}
 
 
+def telegram_cmd(args) -> int:
+    from jobscout import db as store
+    from jobscout import gmail_draft, telegram
+    env = telegram.load_env()
+    tg = telegram.Telegram(env.get("TELEGRAM_BOT_TOKEN", ""))
+    if args.cmd == "telegram-setup":
+        chats = telegram.setup(tg)
+        if not chats:
+            print("No messages yet: open your bot in Telegram, send it 'hi', then run this again.")
+        for cid, name in chats:
+            print(f"chat id {cid} ({name}) -> put TELEGRAM_CHAT_ID={cid} in .env")
+        return 0
+    chat_id = env.get("TELEGRAM_CHAT_ID", "")
+    if not chat_id:
+        raise SystemExit("TELEGRAM_CHAT_ID is not set in .env (run: python -m jobscout telegram-setup).")
+    db_path, apps = telegram.default_paths()
+    con = store.connect(db_path)
+    has_gmail = bool(env.get("GMAIL_USER") and env.get("GMAIL_APP_PASSWORD"))
+    if args.cmd == "notify":
+        n = telegram.notify(tg, chat_id, con, apps, with_draft=has_gmail)
+        print(f"{n} card(s) sent to Telegram. Nothing was applied or emailed.")
+        return 0
+
+    def make_draft(opp_id: int) -> str:
+        if not has_gmail:
+            return "Draf Gmail belum diatur: isi GMAIL_USER dan GMAIL_APP_PASSWORD di .env."
+        role, company = con.execute("SELECT role, company_name FROM opportunities WHERE id = ?", (opp_id,)).fetchone()
+        return gmail_draft.draft_for_pack(telegram.pack_folder(opp_id, apps), role, company,
+                                          env["GMAIL_USER"], env["GMAIL_APP_PASSWORD"])
+    print("Bot is listening (Ctrl+C to stop).")
+    telegram.poll(tg, chat_id, con, make_draft, once=args.once)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="jobscout")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -103,8 +137,14 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--id", type=int, action="append", default=None, help="opportunity id (repeatable)")
     pr.add_argument("--limit", type=int, default=10, help="newest NEW postings to prepare (default 10)")
     pr.add_argument("--cv-dir", type=Path, default=Path(r"D:\CV_ALL"))
+    sub.add_parser("telegram-setup", help="print the chat ids that messaged your bot (for TELEGRAM_CHAT_ID)")
+    sub.add_parser("notify", help="send a Telegram card per prepared application pack")
+    b = sub.add_parser("bot", help="listen for Telegram buttons and /status")
+    b.add_argument("--once", action="store_true", help="process pending updates once and exit")
     args = ap.parse_args(argv)
 
+    if args.cmd in ("telegram-setup", "notify", "bot"):
+        return telegram_cmd(args)
     if args.cmd == "prepare":
         from jobscout import prepare
         return prepare.run(args.id, args.limit, args.cv_dir)
