@@ -1,0 +1,25 @@
+{
+  "_note": "FICTIONAL example with the same shape as the real (git-ignored) master_cv.local.json. Used by the tests.",
+  "version": "example",
+  "profile": {
+    "name": "Alex Example",
+    "location": "Remote (GMT+7)",
+    "contact": {"email": "alex@example.com", "github": "github.com/example"},
+    "years_experience": "4+",
+    "companies": 2,
+    "availability": "async-first, 2–3 hours of overlap",
+    "languages": ["English"]
+  },
+  "experience": [
+    {"company": "Example Bank", "role": "QA Engineer", "start": "Jan 2022", "end": "Present",
+     "facts": [{"claim": "Cut regression time by 30% with 120 automated Playwright tests", "numbers": ["30%", "120"], "source": "fictional"}]}
+  ],
+  "portfolio": [
+    {"id": "demo-agent", "title": "Agent reliability demo", "category": "AI_QA",
+     "summary": "10 scenarios, 3 runs each: pass^3 8/10.", "numbers": ["10", "3", "8/10"],
+     "evidence": [{"file": "demo/README.md", "quote": "pass^3 8 / 10"}]}
+  ],
+  "skills": {"automation": ["Playwright", "pytest", "K6"], "programming": ["Python", "SQL"], "ai_quality": ["pass@k", "pass^k"]},
+  "education": [{"degree": "B.Sc. Computer Science", "school": "Example University", "years": "2016 – 2020"}],
+  "allowed_wording_numbers": {"numbers": ["1", "3"]}
+}

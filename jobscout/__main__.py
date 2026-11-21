@@ -92,7 +92,24 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("inbox", nargs="?", type=Path, help="folder with pasted postings (.txt/.md)")
     r.add_argument("--url", action="append", default=[], help="posting URL (robots.txt is respected)")
     r.add_argument("--out", type=Path, default=ROOT / "out")
+    s = sub.add_parser("sync-portfolio", help="check master CV evidence and every PDF in the CV folder")
+    s.add_argument("--cv-dir", type=Path, default=None, help="folder with CVs/resumes/cover letters (default D:\\CV_ALL)")
+    c = sub.add_parser("check-claims", help="fact-check one text or PDF file against the master CV")
+    c.add_argument("file", type=Path)
     args = ap.parse_args(argv)
+
+    if args.cmd == "sync-portfolio":
+        from jobscout import portfolio_sync
+        return portfolio_sync.run(args.cv_dir or portfolio_sync.CV_DIR)
+    if args.cmd == "check-claims":
+        from jobscout import guardrail, master, portfolio_sync
+        text = (portfolio_sync.pdf_text(args.file) if args.file.suffix.lower() == ".pdf"
+                else args.file.read_text(encoding="utf-8"))
+        found = guardrail.check(text, guardrail.allowed_from(master.load()))
+        for v in found:
+            print(f"REJECT {v.kind} {v.value!r}: ...{v.context}...")
+        print("PASS: every number and tool is in the master CV" if not found else f"{len(found)} violation(s)")
+        return 0 if not found else 1
 
     tracker = Tracker(TRACKER)
     rates = yaml.safe_load((ROOT / "rates.yaml").read_text(encoding="utf-8"))

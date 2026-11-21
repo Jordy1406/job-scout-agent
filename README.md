@@ -92,10 +92,45 @@ reasons are sometimes generic. P7-03 will measure how often, against my own scor
 - Currency rates are a static file (`rates.yaml`, 14 Nov 2026).
 - Only four fictional postings tested so far.
 
-## 7. Next steps
+## 7. Job Hunter Lite, phase 1: a fact-check guardrail for application documents
+
+The next version of this agent will prepare a CV and cover letter per job. Before any of that, one rule has to hold:
+**a tailored document may not contain a number or a tool that is not true.** Phase 1 builds that check.
+
+- **Master CV** (`portfolio_base/master_cv.local.json`, git-ignored because it holds contact details; a fictional
+  [`master_cv.example.json`](portfolio_base/master_cv.example.json) has the same shape). Every portfolio metric
+  carries an **evidence quote** from the public repo it comes from; work metrics are marked self-reported.
+- **Guardrail** ([`jobscout/guardrail.py`](jobscout/guardrail.py)), deterministic on purpose: percentages, ratios and
+  plain numbers are checked separately (a true "12/12" does not let an invented "9/12" through), and naming a tool
+  from a vocabulary of ~80 testing and engineering tools that is not in the master's skills is a violation.
+- **`python -m jobscout sync-portfolio`** checks every evidence quote against the repos and every PDF in the CV
+  folder (default `D:\CV_ALL`, or `--cv-dir`) against the guardrail, stores the portfolio items in SQLite
+  (`out/hunter.sqlite`) and logs the run. **`python -m jobscout check-claims FILE`** checks one document.
+- **SQLite store** ([`jobscout/db.py`](jobscout/db.py)) for the later phases. There is no automatic "applied"
+  status: `APPLIED_BY_JORDY` is the only one, because applying stays a human action.
+
+**First run (21 Nov 2026):** 12/12 evidence quotes found in the five portfolio READMEs; 18/18 documents in the CV
+folder pass (5 CV versions + Indonesian CV, 6 resumes, 6 cover letters). The first run did not pass, and both
+failures were real findings:
+
+1. `no-go` was read as the Go language. "Go" is too ambiguous to check; only "Golang" is.
+2. **In the cover letters, "11/15" came out of the PDF as "1 1/15"**: kerning split the glyphs, so a text extractor
+   (and possibly an ATS) read a different number. The guardrail flagged a ratio that was not in the master. The fix
+   was in the documents, not the check: kerning is now off in every CV, resume and letter, and all 18 pass.
+
+Tests: 12 offline tests for phase 1 (invented %, ratio, count and tool rejected; names like K6 and pass@1 and letter
+dates not treated as claims; dedup; evidence that disappeared from a README is flagged) plus one test that runs the
+guardrail over the real documents when they are present.
+
+Phases 2–5 (sources with public APIs only, CV selection per job, Telegram review, Gmail **drafts**, nightly report)
+follow the reviewed plan; there is no auto-apply, no stealth scraping and no mass email in any phase.
+
+## 8. Next steps
 
 1. P7-03: I score 30 real postings by hand (`labels/manual_TEMPLATE.csv`), then run `jobscout.evaluate`. Fix the
    prompt or the rules where it misses most, and measure again.
 2. Use it weekly for lead scouting (replaces manual step E-01).
+3. Job Hunter Lite phase 2: ingest from public job APIs/RSS and company ATS boards into the SQLite store.
 
-Dependencies: pydantic, httpx, openpyxl (reads the tracker), pyyaml (profile and rates), pytest.
+Dependencies: pydantic, httpx, openpyxl (reads the tracker), pyyaml (profile and rates), pypdf (reads finished PDFs
+for the guardrail), pytest.

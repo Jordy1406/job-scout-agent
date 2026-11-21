@@ -8,3 +8,4 @@ inbox/*
 !inbox/README.md
 !inbox/samples/
 profile.local.yaml
+portfolio_base/master_cv.local.json
