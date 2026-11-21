@@ -194,7 +194,11 @@ recipient, appended over IMAP to Drafts. There is no code path that sends a mess
 Tests: 6 offline tests with a fake Bot API and a fake IMAP server: a card and both PDFs are sent once; buttons from
 another chat are ignored; a button press makes exactly one call (the button answer); `/status` counts; an API error
 message never contains the token; a draft lands in Drafts with no recipient and both attachments.
-Live check pending: it needs my own bot token.
+**Live check (21 Nov 2026):** 4 cards with both PDFs reached my phone; the buttons moved all 4 postings to
+`PENDING_REVIEW`. The live run found two bugs the fakes had not: Telegram refuses a button answer after a few
+seconds, so a press made while the bot was not running crashed it; and the crash left the remaining updates
+unconfirmed. Now a late press gets a chat message instead, each update is isolated, processed updates are confirmed,
+and network drops are retried (3 tries, token never in the error). Both cases have regression tests (8 in total).
 
 ## 11. Next steps
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import time
 from pathlib import Path
 
 import httpx
@@ -47,9 +48,21 @@ class Telegram:
         self.token = token
         self.http = http or httpx.Client(timeout=70)
 
-    def call(self, method: str, files=None, **params) -> dict:
+    def call(self, method: str, files=None, retries: int = 3, **params) -> dict:
         url = API.format(token=self.token, method=method)
-        r = (self.http.post(url, data=params, files=files) if files else self.http.post(url, json=params))
+        for attempt in range(retries):
+            try:
+                if files:
+                    for f in files.values():          # rewind file handles before a retry
+                        f[1].seek(0)
+                r = (self.http.post(url, data=params, files=files) if files else self.http.post(url, json=params))
+                break
+            except (httpx.ConnectError, httpx.ReadError, httpx.RemoteProtocolError) as exc:
+                if attempt == retries - 1:
+                    # the exception text can contain the URL, and the URL contains the token
+                    raise RuntimeError(f"Telegram {method}: network error after {retries} tries "
+                                       f"({type(exc).__name__})") from None
+                time.sleep(2 ** attempt)
         body = r.json()
         if not body.get("ok"):
             # never echo the URL: it contains the token
@@ -128,7 +141,10 @@ def handle_update(upd: dict, chat_id: str, con: sqlite3.Connection, tg: Telegram
                         (new_status, int(opp)))
             con.commit()
             msg = f"#{opp} → {new_status}"
-        tg.call("answerCallbackQuery", callback_query_id=q["id"], text=msg[:190])
+        try:            # Telegram accepts a button answer only within seconds; a late press gets a message instead
+            tg.call("answerCallbackQuery", callback_query_id=q["id"], text=msg[:190])
+        except RuntimeError:
+            tg.call("sendMessage", chat_id=chat_id, text=f"✔ {msg}")
         db.log(con, "bot", "OK", items=1, notes=f"{action}:{opp}")
         return msg
     m = upd.get("message") or {}
@@ -149,7 +165,13 @@ def poll(tg: Telegram, chat_id: str, con: sqlite3.Connection, make_draft=None, o
         updates = tg.call("getUpdates", timeout=0 if once else 50, **({"offset": offset} if offset else {}))
         for u in updates:
             offset = u["update_id"] + 1
-            print(handle_update(u, chat_id, con, tg, make_draft))
+            try:            # one bad update must not stop the bot or block the ones after it
+                print(handle_update(u, chat_id, con, tg, make_draft))
+            except Exception as exc:  # noqa: BLE001
+                print(f"update {u['update_id']} failed: {type(exc).__name__}: {exc}")
+                db.log(con, "bot", "ERROR", notes=f"update {u['update_id']}: {type(exc).__name__}")
+        if once and offset:  # confirm what was processed so it is not delivered again
+            tg.call("getUpdates", offset=offset, timeout=0)
         if once:
             return
 

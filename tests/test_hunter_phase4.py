@@ -123,3 +123,43 @@ def test_gmail_draft_is_appended_to_drafts_with_attachments_and_no_recipient(tmp
     assert mailbox == '"[Gmail]/Drafts"' and flags == r"\Draft" and mail["To"] == ""
     assert sorted(p.get_filename() for p in mail.iter_attachments()) == ["CV.pdf", "Cover_Letter_acme.pdf"]
     assert "Isi penerimanya lalu kirim sendiri" in msg
+
+
+def test_a_late_button_press_still_counts_and_gets_a_message(tmp_path):
+    """Found live on 2026-11-21: Telegram refuses answerCallbackQuery for a press older than a few seconds."""
+    con, _ = _setup(tmp_path)
+    calls = []
+
+    def api(request):
+        method = request.url.path.rsplit("/", 1)[-1]
+        calls.append(method)
+        if method == "answerCallbackQuery":
+            return httpx.Response(400, json={"ok": False, "description": "Bad Request: query is too old"})
+        return httpx.Response(200, json={"ok": True, "result": {}})
+    upd = {"callback_query": {"id": "q", "data": "skip:1", "message": {"chat": {"id": 42}}}}
+    assert telegram.handle_update(upd, "42", con, _tg(api)) == "#1 → IGNORED"
+    assert calls == ["answerCallbackQuery", "sendMessage"]
+    assert con.execute("SELECT status FROM opportunities").fetchone()[0] == "IGNORED"
+
+
+def test_one_failing_update_does_not_stop_the_others(tmp_path):
+    con, _ = _setup(tmp_path)
+    updates = [{"update_id": 1, "callback_query": {"id": "a", "data": "applied:1", "message": {"chat": {"id": 42}}}},
+               {"update_id": 2, "message": {"chat": {"id": 42}, "text": "/status"}}]
+    sent = []
+
+    def api(request):
+        method = request.url.path.rsplit("/", 1)[-1]
+        if method == "getUpdates":
+            body = json.loads(request.content or b"{}")
+            return httpx.Response(200, json={"ok": True, "result": [] if body.get("offset") else updates})
+        if method == "answerCallbackQuery":
+            return httpx.Response(400, json={"ok": False, "description": "query is too old"})
+        body = json.loads(request.content or b"{}")
+        if method == "sendMessage" and body.get("text", "").startswith("✔"):
+            raise httpx.ConnectError("reset")            # the fallback message for update 1 cannot be sent
+        sent.append(body.get("text", ""))
+        return httpx.Response(200, json={"ok": True, "result": {}})
+    telegram.poll(_tg(api), "42", con, once=True)
+    assert any("Status lowongan" in t for t in sent)    # /status was still answered
+    assert con.execute("SELECT status FROM health_log WHERE step = 'bot' ORDER BY id").fetchall()[0] == ("ERROR",)
