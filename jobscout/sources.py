@@ -156,10 +156,12 @@ def fetch(name: str, cfg: dict, http: httpx.Client) -> list[Posting]:
         return parse_remotive(http.get("https://remotive.com/api/remote-jobs",
                                        params={"category": cfg.get("category", "qa")}).json())
     if name == "jobicy":
+        # 2026-11-28: the API ignores `tag` but honours `geo`, so the default asks for roles open to APAC/anywhere
+        queries = cfg.get("queries") or [{"tag": t} for t in cfg.get("tags", [])] or [{"geo": "apac"}, {"geo": "anywhere"}]
         out = []
-        for tag in cfg.get("tags", ["qa"]):
+        for q in queries:
             out += parse_jobicy(http.get("https://jobicy.com/api/v2/remote-jobs",
-                                         params={"count": cfg.get("count", 50), "tag": tag}).json())
+                                         params={"count": cfg.get("count", 50), **q}).json())
         return out
     if name == "weworkremotely":
         return parse_wwr(http.get("https://weworkremotely.com/remote-jobs.rss").text)

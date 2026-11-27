@@ -2,7 +2,7 @@
 # Set enabled: false to skip a source. One request per source per scan (Himalayas: up to `pages`).
 remoteok:        {enabled: true}                       # credit "Remote OK" + keep the original link (API terms)
 remotive:        {enabled: true, category: qa}          # credit "Remotive" + keep the original link (API terms)
-jobicy:          {enabled: true, tags: [qa, testing], count: 50}
+jobicy:          {enabled: true, queries: [{geo: apac}, {geo: anywhere}], count: 50}   # tag filter is ignored by the API (2026-11-28)
 weworkremotely:  {enabled: true}                        # public RSS, all categories, filtered locally
 himalayas:       {enabled: true, pages: 3}              # 20 per page, newest first
 

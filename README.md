@@ -200,12 +200,31 @@ seconds, so a press made while the bot was not running crashed it; and the crash
 unconfirmed. Now a late press gets a chat message instead, each update is isolated, processed updates are confirmed,
 and network drops are retried (3 tries, token never in the error). Both cases have regression tests (8 in total).
 
-## 11. Next steps
+## 11. Job Hunter Lite, phase 5: running it every day
+
+| Command | What it does |
+|---|---|
+| `python -m jobscout report [--send]` | summary from the store: scans, new and relevant postings, packs waiting for review, replies, applications with no answer after 7 days, the most requested skill gaps, errors |
+| `python -m jobscout daily` | guardrail check of the CV folder → scan → prepare (up to 5) → Telegram cards → report; each step runs even if one fails, and failures appear in the report |
+| `python -m jobscout replies [--days 14]` | reads Gmail **read-only** (IMAP `readonly`, `BODY.PEEK`, so nothing is marked read, moved or deleted), matches mail to companies in my pipeline and moves them to `INTERVIEW` or `REPLIED` |
+| `scripts/schedule.ps1 [-Install / -Remove]` | Windows Task Scheduler: `daily` at 07:00 and 13:00 and the bot at log-on, as my user, without elevated rights; without a switch it only shows what it would create |
+
+**First daily run (28 Nov 2026):** guardrail 18/18 documents and 12/12 evidence quotes; 360 new postings from 5
+sources, 0 relevant; the report reached Telegram. The run also found that **Jobicy now ignores its `tag` filter**
+(every tag returned the same general feed) while `geo` still works, so Jobicy now asks for roles open to APAC and
+"anywhere". The honest conclusion from two weeks of general boards: almost all useful leads will come from the
+company boards I list in `sources.yaml`.
+
+Tests: 4 offline tests (report numbers come from the store; the mail reader opens INBOX read-only with PEEK and never
+changes flags; replies only move companies already in my pipeline and a second read changes nothing; Jobicy region
+queries).
+
+## 12. Next steps
 
 1. P7-03: I score 30 real postings by hand (`labels/manual_TEMPLATE.csv`), then run `jobscout.evaluate`. Fix the
    prompt or the rules where it misses most, and measure again.
 2. Use it weekly for lead scouting (replaces manual step E-01).
-3. Job Hunter Lite phase 5: read replies (read-only), follow-up drafts, nightly report, Windows Task Scheduler.
+3. List 10–30 target companies' Greenhouse/Lever/Ashby boards in `sources.yaml`.
 
 Dependencies: pydantic, httpx, openpyxl (reads the tracker), pyyaml (profile and rates), pypdf (reads finished PDFs
 for the guardrail), pytest.

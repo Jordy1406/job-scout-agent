@@ -137,12 +137,35 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--id", type=int, action="append", default=None, help="opportunity id (repeatable)")
     pr.add_argument("--limit", type=int, default=10, help="newest NEW postings to prepare (default 10)")
     pr.add_argument("--cv-dir", type=Path, default=Path(r"D:\CV_ALL"))
+    rp = sub.add_parser("report", help="daily summary from the local store")
+    rp.add_argument("--send", action="store_true", help="also post it to Telegram")
+    sub.add_parser("daily", help="guardrail check, scan, prepare, Telegram cards and report in one run")
+    rl = sub.add_parser("replies", help="read HR replies from Gmail (read-only) and update statuses")
+    rl.add_argument("--days", type=int, default=14)
     sub.add_parser("telegram-setup", help="print the chat ids that messaged your bot (for TELEGRAM_CHAT_ID)")
     sub.add_parser("notify", help="send a Telegram card per prepared application pack")
     b = sub.add_parser("bot", help="listen for Telegram buttons and /status")
     b.add_argument("--once", action="store_true", help="process pending updates once and exit")
     args = ap.parse_args(argv)
 
+    if args.cmd == "report":
+        from jobscout import report
+        return report.run(args.send)
+    if args.cmd == "daily":
+        from jobscout import report
+        return report.daily()
+    if args.cmd == "replies":
+        from jobscout import db as store
+        from jobscout import replies, telegram
+        env = telegram.load_env()
+        if not (env.get("GMAIL_USER") and env.get("GMAIL_APP_PASSWORD")):
+            raise SystemExit("GMAIL_USER / GMAIL_APP_PASSWORD are not set in .env (see 00-hub/plans/SETUP_TELEGRAM_GMAIL.md).")
+        con = store.connect(ROOT / "out" / "hunter.sqlite")
+        changes = replies.apply(con, replies.fetch(env["GMAIL_USER"], env["GMAIL_APP_PASSWORD"], args.days))
+        for opp, status, subject in changes:
+            print(f"#{opp} -> {status}: {subject}")
+        print(f"{len(changes)} status change(s). Mail was read only; nothing was sent, moved or marked read.")
+        return 0
     if args.cmd in ("telegram-setup", "notify", "bot"):
         return telegram_cmd(args)
     if args.cmd == "prepare":
