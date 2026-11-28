@@ -23,7 +23,7 @@ def _store(tmp_path):
 
 def test_report_counts_come_from_the_store(tmp_path):
     text = report.build(_store(tmp_path))
-    assert "🔎 Scan: remoteok 100" in text
+    assert "🔎 Scan terakhir: remoteok 100 (2 new)" in text
     assert "Lowongan baru: 3 (relevan: 2)" in text
     assert "Menunggu review kamu: 1" in text and "#1 SDET · Acme" in text
     assert "Belum ada balasan setelah 7 hari" in text and "#2 SDET · Beta Labs" in text

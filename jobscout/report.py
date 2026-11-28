@@ -48,8 +48,12 @@ def build(con: sqlite3.Connection, hours: int = 24) -> str:
 
     lines = [f"🌙 Laporan Job Hunter ({hours} jam terakhir)", ""]
     if scans:
-        lines.append("🔎 Scan: " + ", ".join(f"{s.split(':', 1)[1]} {n}" if st == "OK" else f"{s.split(':', 1)[1]} ERROR"
-                                            for s, st, n, _ in scans))
+        latest = {}                                    # one entry per source: its most recent scan in the window
+        for s, st, n, notes in scans:
+            latest[s.split(":", 1)[1]] = (st, n, notes)
+        lines.append("🔎 Scan terakhir: " + ", ".join(
+            f"{src} {n} ({(notes or '').split(',')[0]})" if st == "OK" else f"{src} ERROR"
+            for src, (st, n, notes) in latest.items()))
     else:
         lines.append("🔎 Scan: tidak ada scan dalam periode ini")
     lines += [f"🆕 Lowongan baru: {new_all} (relevan: {new_rel})",
