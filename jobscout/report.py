@@ -74,10 +74,24 @@ def build(con: sqlite3.Connection, hours: int = 24) -> str:
     return "\n".join(lines)
 
 
-def daily(send_telegram: bool = True) -> int:
-    """Each step runs even if an earlier one failed; failures go to health_log and into the report."""
+def last_daily_age_hours(con: sqlite3.Connection) -> float | None:
+    row = con.execute("SELECT (julianday('now') - julianday(MAX(at))) * 24 FROM health_log "
+                      "WHERE step = 'daily' AND status = 'OK'").fetchone()
+    return None if row[0] is None else float(row[0])
+
+
+def daily(send_telegram: bool = True, if_stale_hours: float = 0) -> int:
+    """Each step runs even if an earlier one failed; failures go to health_log and into the report.
+
+    if_stale_hours > 0: skip when a successful daily run finished less than that many hours ago. The log-on trigger
+    uses it to catch up a run missed while the laptop slept, without running twice."""
     from jobscout import portfolio_sync, prepare, scan, telegram
     db_path = ROOT / "out" / "hunter.sqlite"
+    if if_stale_hours:
+        age = last_daily_age_hours(db.connect(db_path))
+        if age is not None and age < if_stale_hours:
+            print(f"[daily] skipped: last successful run {age:.1f} h ago (< {if_stale_hours} h)")
+            return 0
     steps = [("sync-portfolio", lambda: portfolio_sync.run()), ("scan", lambda: scan.run()),
              ("prepare", lambda: prepare.run(limit=5))]
     env = telegram.load_env()

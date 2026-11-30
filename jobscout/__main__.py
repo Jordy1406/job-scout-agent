@@ -139,7 +139,9 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--cv-dir", type=Path, default=Path(r"D:\CV_ALL"))
     rp = sub.add_parser("report", help="daily summary from the local store")
     rp.add_argument("--send", action="store_true", help="also post it to Telegram")
-    sub.add_parser("daily", help="guardrail check, scan, prepare, Telegram cards and report in one run")
+    dl = sub.add_parser("daily", help="guardrail check, scan, prepare, Telegram cards and report in one run")
+    dl.add_argument("--if-stale", type=float, default=0, metavar="HOURS",
+                    help="skip if a successful run finished less than HOURS ago (catch-up at log-on)")
     rl = sub.add_parser("replies", help="read HR replies from Gmail (read-only) and update statuses")
     rl.add_argument("--days", type=int, default=14)
     sub.add_parser("telegram-setup", help="print the chat ids that messaged your bot (for TELEGRAM_CHAT_ID)")
@@ -153,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         return report.run(args.send)
     if args.cmd == "daily":
         from jobscout import report
-        return report.daily()
+        return report.daily(if_stale_hours=args.if_stale)
     if args.cmd == "replies":
         from jobscout import db as store
         from jobscout import replies, telegram

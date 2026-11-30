@@ -84,3 +84,8 @@ def test_every_real_letter_template_passes_the_guardrail():
     allowed = guardrail.allowed_from(load(LOCAL))
     letters = yaml.safe_load(prepare.LETTERS_LOCAL.read_text(encoding="utf-8"))
     assert {k: guardrail.check(prepare.body_text(t), allowed) for k, t in letters.items()} == {k: [] for k in letters}
+
+
+def test_ai_evaluation_and_safety_titles_get_the_llm_eval_cv():
+    assert prepare.choose_cv("AI Safety Specialist", "red-team chat models", "REMOTE_JOB").version == "LLM_Eval_Remote"
+    assert prepare.choose_cv("AI Evaluation Engineer", "", "REMOTE_JOB").version == "LLM_Eval_Remote"

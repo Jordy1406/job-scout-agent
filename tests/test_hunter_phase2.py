@@ -121,3 +121,15 @@ def test_a_failing_source_is_logged_and_the_scan_continues(tmp_path):
         scan.fetch = original
     logs = db.connect(tmp_path / "h.sqlite").execute("SELECT step, status FROM health_log ORDER BY id").fetchall()
     assert logs == [("scan:remoteok", "ERROR"), ("scan:weworkremotely", "OK")]
+
+
+def test_subject_expert_evaluation_gigs_are_not_qa_roles():
+    """2026-11-30: 'Physics & Chemistry - AI Evaluation Expert' passed as a QA role."""
+    assert not relevance.judge(P("Physics & Chemistry - AI Evaluation Expert"), 1000, RATES).relevant
+    assert relevance.judge(P("AI Safety Specialist"), 1000, RATES).relevant
+
+
+def test_long_country_lists_are_shortened():
+    many = ", ".join(["Albania", "Brazil", "Indonesia"] + [f"Country{i}" for i in range(40)])
+    assert sources.short_location(many) == "43 countries incl. Indonesia"
+    assert sources.short_location("Worldwide") == "Worldwide"

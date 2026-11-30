@@ -93,3 +93,13 @@ def test_jobicy_uses_region_queries_by_default():
         return httpx.Response(200, json={"jobs": []})
     sources.fetch("jobicy", {"count": 5}, httpx.Client(transport=httpx.MockTransport(api)))
     assert seen == [{"count": "5", "geo": "apac"}, {"count": "5", "geo": "anywhere"}]
+
+
+def test_catch_up_run_is_skipped_when_a_recent_run_succeeded(tmp_path, monkeypatch):
+    con = db.connect(tmp_path / "h.sqlite")
+    assert report.last_daily_age_hours(con) is None
+    db.log(con, "daily", "OK")
+    assert report.last_daily_age_hours(con) < 0.1
+    con.execute("UPDATE health_log SET at = datetime('now', '-30 hours') WHERE step = 'daily'")
+    con.commit()
+    assert 29.9 < report.last_daily_age_hours(con) < 30.1

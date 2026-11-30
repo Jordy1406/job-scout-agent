@@ -188,5 +188,14 @@ def fetch(name: str, cfg: dict, http: httpx.Client) -> list[Posting]:
     raise ValueError(f"unknown source {name}")
 
 
+def short_location(loc: str, limit: int = 80) -> str:
+    """A long list of countries becomes 'N countries incl. Indonesia' (2026-11-30: a 116-country list flooded a card)."""
+    if len(loc) <= limit:
+        return loc
+    parts = [p.strip() for p in loc.split(",") if p.strip()]
+    has_id = any(p.lower() == "indonesia" for p in parts)
+    return f"{len(parts)} countries" + (" incl. Indonesia" if has_id else " (Indonesia not listed)")
+
+
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60]

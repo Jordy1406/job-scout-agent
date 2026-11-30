@@ -9,14 +9,16 @@ from dataclasses import dataclass, field
 
 from jobscout.patterns import ONLY_ELSEWHERE, OPEN_TO_ID, find_location, find_salary
 from jobscout.rules import salary_usd_month
-from jobscout.sources import Posting
+from jobscout.sources import Posting, short_location
 
 ROLE = re.compile(r"\b(qa|q\.a\.|quality assurance|quality engineer(ing)?|test(ing|er|s)?|sdet|"
                   r"automation engineer|ai (quality|evaluation|safety|red team)|llm (evaluation|evals?|quality)|"
                   r"evals? engineer|red team(ing|er)?)\b", re.I)
 NOT_ROLE = re.compile(r"\b(director|vp|vice president|head of|manager|intern(ship)?|sales|marketing|recruit(er|ing)|"
                       r"account executive|nurse|teacher|driver|clinical|lab(oratory)? tech|linguist(ic)?|"
-                      r"translator|game tester|user tester|usability tester|food|beauty)\b", re.I)
+                      r"translator|game tester|user tester|usability tester|food|beauty|"
+                      # subject-matter "AI evaluation expert" gigs (2026-11-30: "Physics & Chemistry - AI Evaluation Expert")
+                      r"physics|chemistry|biology|mathematics|medical|medicine|legal|law|lawyer|doctor)\b", re.I)
 OPEN_LOC = re.compile(r"^\s*(remote|global|anywhere|worldwide)?\s*$", re.I)
 LOCAL = re.compile(r"\b(jakarta|indonesia)\b", re.I)
 NAMED_ELSEWHERE = re.compile(r"\b(usa?|united states|canada|uk|united kingdom|europe|eu|emea|latam|germany|france|"
@@ -49,7 +51,7 @@ def judge(p: Posting, min_usd: float, rates: dict) -> Verdict:
     pipeline = "REMOTE_JOB"
     if LOCAL.search(loc):
         pipeline = "REMOTE_JOB" if remote else "ONSITE_JOB"
-        reasons.append(f"location includes Indonesia/Jakarta ({loc})")
+        reasons.append(f"location includes Indonesia/Jakarta ({short_location(loc)})")
     elif not remote:
         ok = False
         reasons.append(f"not remote and not in Jakarta ({loc or 'location not stated'})")

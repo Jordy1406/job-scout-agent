@@ -21,6 +21,7 @@ import httpx
 
 from jobscout import db
 from jobscout.master import ROOT
+from jobscout.sources import short_location
 
 API = "https://api.telegram.org/bot{token}/{method}"
 BUTTONS = {          # callback action -> (label, new status)
@@ -72,7 +73,7 @@ class Telegram:
 
 def card_text(row: sqlite3.Row, card_md: str) -> str:
     gaps = next((ln.split(":", 1)[1].strip() for ln in card_md.splitlines() if ln.startswith("- Not in your CV")), "")
-    return (f"🧾 #{row['id']} {row['role']}\n🏢 {row['company_name']} · {row['location'] or 'lokasi tidak disebut'}\n"
+    return (f"🧾 #{row['id']} {row['role']}\n🏢 {row['company_name']} · {short_location(row['location'] or '') or 'lokasi tidak disebut'}\n"
             f"📄 CV: {row['cv_version']}\n⚠️ Gap: {gaps or '-'}\n🔗 {row['apply_url']}\n(via {row['source']})\n\n"
             "Cek dulu lowongan aslinya. Tombol hanya mengubah status; tidak ada yang dikirim.")
 

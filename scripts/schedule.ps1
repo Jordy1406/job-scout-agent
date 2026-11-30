@@ -5,6 +5,7 @@
 # Tasks run as the current user, only when logged on, and never with elevated rights.
 #   JobScout Daily 07:00 / 13:00  -> python -m jobscout daily   (scan, prepare, Telegram cards + report)
 #   JobScout Bot (at log on)      -> python -m jobscout bot     (listens for the Telegram buttons)
+#   JobScout Daily catch-up (at log on) -> daily --if-stale 6    (runs only if the last run is older than 6 h)
 param([switch]$Install, [switch]$Remove)
 
 $repo = Split-Path -Parent $PSScriptRoot
@@ -13,7 +14,9 @@ $log = Join-Path $repo "out\scheduler.log"
 $tasks = @(
   @{ Name = "JobScout Daily 07-00"; Args = "daily"; Trigger = (New-ScheduledTaskTrigger -Daily -At "07:00") },
   @{ Name = "JobScout Daily 13-00"; Args = "daily"; Trigger = (New-ScheduledTaskTrigger -Daily -At "13:00") },
-  @{ Name = "JobScout Bot";         Args = "bot";   Trigger = (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) }
+  @{ Name = "JobScout Bot";         Args = "bot";   Trigger = (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) },
+  # catch-up: a laptop that slept through 07:00/13:00 runs once at log-on, unless a run succeeded in the last 6 h
+  @{ Name = "JobScout Daily catch-up"; Args = "daily --if-stale 6"; Trigger = (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) }
 )
 
 foreach ($t in $tasks) {

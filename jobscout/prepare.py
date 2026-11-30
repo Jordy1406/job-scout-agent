@@ -27,7 +27,7 @@ import yaml
 
 from jobscout import db, guardrail
 from jobscout.master import ROOT, MasterCV, load
-from jobscout.sources import slug
+from jobscout.sources import short_location, slug
 
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 LETTERS_LOCAL = ROOT / "portfolio_base" / "letters.local.yaml"
@@ -42,7 +42,7 @@ CV_FILES = {
     "Freelance_AI_QA": "5_Freelance/CV/Jordy_Dwi_Prakoso_CV_Freelance_AI_QA.pdf",
 }
 
-EVAL = re.compile(r"\b(llm evaluation|evals?\b|evaluation (framework|harness|pipeline)|benchmark(s|ing)?|red[- ]team|"
+EVAL = re.compile(r"\b(llm evaluation|ai evaluation|ai safety|evals?\b|evaluation (framework|harness|pipeline)|benchmark(s|ing)?|red[- ]team|"
                   r"model (quality|behaviou?r)|ai safety|rlhf|annotation guidelines|llm-as-(a-)?judge)", re.I)
 AI = re.compile(r"\b(llm|large language model|genai|generative ai|ai (agent|feature|product|model)s?|machine learning|"
                 r"\bml\b|rag\b|prompt|chatbot|copilot|ai-powered|artificial intelligence)", re.I)
@@ -161,7 +161,7 @@ def prepare_one(con, row: dict, master: MasterCV, letters: dict, cv_dir: Path, o
     card = [
         f"# {row['role']} · {row['company_name']}", "",
         f"- **Original posting:** {row['apply_url']} (via {row['source']})",
-        f"- **Location:** {row['location'] or 'not stated'} · **Published:** {row['published_at'] or 'unknown'}"
+        f"- **Location:** {short_location(row['location'] or '') or 'not stated'} · **Published:** {row['published_at'] or 'unknown'}"
         + (f" · **Pay:** about USD {row['salary_usd_month']:,.0f}/month" if row["salary_usd_month"] else ""),
         f"- **Why it passed the filter:** {'; '.join(relevance)}", "",
         f"## CV: {choice.version}", "", f"- {'; '.join(choice.reasons)}",
