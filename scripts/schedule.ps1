@@ -10,7 +10,6 @@ param([switch]$Install, [switch]$Remove)
 
 $repo = Split-Path -Parent $PSScriptRoot
 $py = Join-Path $repo ".venv\Scripts\python.exe"
-$log = Join-Path $repo "out\scheduler.log"
 $tasks = @(
   @{ Name = "JobScout Daily 07-00"; Args = "daily"; Trigger = (New-ScheduledTaskTrigger -Daily -At "07:00") },
   @{ Name = "JobScout Daily 13-00"; Args = "daily"; Trigger = (New-ScheduledTaskTrigger -Daily -At "13:00") },
@@ -25,6 +24,8 @@ foreach ($t in $tasks) {
     Write-Output "removed: $($t.Name)"
     continue
   }
+  # one log per task: the bot keeps its log open, and a shared file made every other task fail (found 2026-11-30)
+  $log = Join-Path $repo ("out\scheduler-" + ($t.Name -replace '^JobScout ', '' -replace '[^A-Za-z0-9]+', '-').ToLower() + ".log")
   $cmd = "/c set PYTHONIOENCODING=utf-8 && `"$py`" -m jobscout $($t.Args) >> `"$log`" 2>&1"
   if (-not $Install) { Write-Output "would create: $($t.Name) -> cmd.exe $cmd"; continue }
   $action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument $cmd -WorkingDirectory $repo
