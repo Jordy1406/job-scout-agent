@@ -9,6 +9,9 @@ himalayas:       {enabled: true, pages: 3}              # 20 per page, newest fi
 # Company job boards (the public APIs behind careers pages). Add the board names of companies you want to follow:
 # the name is the last part of the careers URL, e.g. boards.greenhouse.io/<name>, jobs.lever.co/<name>,
 # jobs.ashbyhq.com/<name>. Empty = skipped.
-greenhouse:      {enabled: true, boards: []}
-lever:           {enabled: true, boards: []}
-ashby:           {enabled: true, boards: []}
+# Proposed by Claude 2026-12-02: remote-first companies whose public boards exist (probed 2026-12-02); big AI labs
+# (OpenAI, Anthropic, Scale AI) and Okta were left out because their QA/red-team roles are on-site in the US, Canada or
+# India. Jordy decides the final list: delete or add names freely.
+greenhouse:      {enabled: true, boards: [canonical, gitlab, elastic, grafanalabs, sourcegraph91, invisibletech, turing]}
+lever:           {enabled: true, boards: [toptal]}
+ashby:           {enabled: true, boards: [supabase, posthog, linear, zapier, mercor, replit, modal, langchain, perplexity, elevenlabs]}

@@ -133,3 +133,9 @@ def test_long_country_lists_are_shortened():
     many = ", ".join(["Albania", "Brazil", "Indonesia"] + [f"Country{i}" for i in range(40)])
     assert sources.short_location(many) == "43 countries incl. Indonesia"
     assert sources.short_location("Worldwide") == "Worldwide"
+
+
+def test_unknown_lever_board_gives_a_clear_error():
+    import pytest
+    with pytest.raises(ValueError, match="Lever board 'nope' not found"):
+        sources.parse_lever({"ok": False, "error": "Document not found"}, "nope")

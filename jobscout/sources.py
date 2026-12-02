@@ -127,6 +127,8 @@ def parse_greenhouse(data: dict, board: str) -> list[Posting]:
 
 
 def parse_lever(data: list, company: str) -> list[Posting]:
+    if not isinstance(data, list):              # an unknown board answers {"ok": false, "error": "Document not found"}
+        raise ValueError(f"Lever board '{company}' not found: {data.get('error', data) if isinstance(data, dict) else data}")
     out = []
     for j in data:
         cats = j.get("categories") or {}
